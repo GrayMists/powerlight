@@ -145,7 +145,14 @@
     <string name="toe_address_save">Зберегти: черга %1$s</string>
     <string name="toe_address_save_no_queue">Зберегти цю адресу</string>
     <string name="toe_banner_unofficial">Це неофіційна копія графіка. Для частини адрес Тернопільщини вона помилкова. Виберіть свою адресу, щоб отримувати графік із сайту обленерго.</string>
-    <string name="toe_banner_official">Графік із сайту обленерго для адреси: %1$s</string>
+    <string name="toe_list_title">Мої адреси (%1$d з %2$d)</string>
+    <string name="toe_list_hint">Графік, віджети й сповіщення — для вибраної адреси.</string>
+    <string name="toe_other_queue">Зараз показано чергу %1$s. Натисніть адресу, щоб повернутися до її графіка.</string>
+    <string name="toe_address_queue">Черга %1$s</string>
+    <string name="toe_action_remove">Видалити %1$s</string>
+    <string name="toe_remove_question">Видалити адресу зі списку?</string>
+    <string name="toe_remove_confirm">Видалити</string>
+    <string name="toe_address_full">Уже збережено 3 адреси. Спершу видаліть одну</string>
     <string name="toe_action_pick">Вибрати адресу</string>
-    <string name="toe_action_change">Змінити адресу</string>
+    <string name="toe_action_add">Додати адресу</string>
 </resources>

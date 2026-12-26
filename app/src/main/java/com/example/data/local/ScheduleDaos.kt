@@ -16,6 +16,9 @@ interface ScheduleDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSchedule(entity: CachedScheduleEntity)
+
+    @Query("DELETE FROM cached_schedules WHERE cacheKey = :cacheKey")
+    suspend fun deleteSchedule(cacheKey: String)
 }
 
 @Dao

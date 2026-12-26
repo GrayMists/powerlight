@@ -17,7 +17,8 @@ import org.json.JSONObject
  */
 class ToeOfficialPage private constructor(
     val address: String,
-    val savedAddressCount: Int,
+    /** The search form is drawn, so the list of remembered searches is too. */
+    val isReady: Boolean,
     private val saysNoSchedule: Boolean,
     private val cards: List<Card>
 ) {
@@ -46,7 +47,8 @@ class ToeOfficialPage private constructor(
 
     private val hasExactAddress: Boolean get() = address.contains("буд.") || address.contains("ОР:")
 
-    /** Queue number of the first schedule on the page, for example "6.1". */
+    /** Queue of the first schedule on the page with its zone, for example "6.1#Пд". */
+    val queueKey: String? get() = cards.firstOrNull()?.queueKey
     val queueId: String? get() = cards.firstOrNull()?.queueId
 
     fun toSchedule(
@@ -93,6 +95,7 @@ class ToeOfficialPage private constructor(
     )
 
     companion object {
+        private const val SITE_HISTORY_KEY = "search_history"
         const val SOURCE_LABEL = "Тернопільобленерго, офіційний сайт"
 
         private val CELL = Regex("""^(\d{2}):00 - (\d+)/(\d+)$""")
@@ -117,21 +120,43 @@ class ToeOfficialPage private constructor(
               return JSON.stringify({
                 address: txt(document.querySelector('.search-off__selected i')),
                 none: txt(document.querySelector('.show-outer')).indexOf('не застосовуються графіки') >= 0,
-                history: document.querySelectorAll('.history-item').length,
+                ready: !!document.querySelector('.search-off'),
                 cards: cards
               });
             })()
         """.trimIndent()
 
-        /** Opens the address that the site itself remembered from an earlier search. */
-        fun openSavedAddressScript(address: String): String = """
-            (function () {
-              var wanted = ${JSONObject.quote(address)};
-              var norm = function (s) { return s.replace(/\s+/g, ' ').trim(); };
+        /** Finds the site's remembered search for [address]; `i` is its position, or -1. */
+        private fun findSavedScript(address: String): String = """
+              var norm = function (s) {
+                return s.replace(/\s+/g, ' ').replace(/ \(ОР: ([^)]*)\)${'$'}/, ', ОР: ${'$'}1').trim();
+              };
               var items = [].slice.call(document.querySelectorAll('.history-item'));
-              var hit = items.filter(function (i) { return norm(i.textContent) === norm(wanted); })[0];
-              if (hit) { hit.click(); }
-              return hit ? 'ok' : 'missing';
+              var i = items.map(function (e) { return norm(e.textContent); })
+                .indexOf(norm(${JSONObject.quote(address)}));
+        """.trimIndent()
+
+        /** Opens the address that the site itself remembered from an earlier search. */
+        fun openSavedAddressScript(address: String): String =
+            "(function () {\n${findSavedScript(address)}\n" +
+                "if (i >= 0) { items[i].click(); }\nreturn i >= 0 ? 'ok' : 'missing';\n})()"
+
+        /** Returns the site's own record of the search for [address], or an empty string. */
+        fun readSiteEntryScript(address: String): String =
+            "(function () {\n${findSavedScript(address)}\n" +
+                "var all = JSON.parse(localStorage.getItem('$SITE_HISTORY_KEY') || '[]');\n" +
+                "return i >= 0 && all.length === items.length ? JSON.stringify(all[i]) : '';\n})()"
+
+        /** Gives a forgotten search back to the site, which keeps only its four latest ones, and reloads it. */
+        fun restoreSiteEntryScript(entry: String): String = """
+            (function () {
+              var all = JSON.parse(localStorage.getItem('$SITE_HISTORY_KEY') || '[]');
+              all.unshift(JSON.parse(${JSONObject.quote(entry)}));
+              localStorage.setItem('$SITE_HISTORY_KEY', JSON.stringify(all.slice(0, 4)));
+              // So that the old page is not taken for the reloaded one
+              document.body.innerHTML = '';
+              location.reload();
+              return 'ok';
             })()
         """.trimIndent()
 
@@ -143,7 +168,7 @@ class ToeOfficialPage private constructor(
             if (cards.size != array.length()) return null
             ToeOfficialPage(
                 address = root.optString("address").trim(),
-                savedAddressCount = root.optInt("history"),
+                isReady = root.optBoolean("ready"),
                 saysNoSchedule = root.optBoolean("none"),
                 cards = cards
             )

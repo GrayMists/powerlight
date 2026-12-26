@@ -70,6 +70,7 @@ fun SvitloApp(
     initialTab: AppTab = AppTab.SCHEDULE
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val toeAddresses by viewModel.toeAddresses.collectAsStateWithLifecycle()
     val accessStatuses by viewModel.accessStatuses.collectAsStateWithLifecycle()
     val isCheckingAccess by viewModel.isCheckingAccess.collectAsStateWithLifecycle()
     var currentTab by rememberSaveable { mutableStateOf(initialTab) }
@@ -168,7 +169,10 @@ fun SvitloApp(
                                 uiState = uiState,
                                 onRefresh = viewModel::refreshSchedule,
                                 onOpenRegionPicker = { showRegionPicker = true },
-                                onSelectQueue = viewModel::selectQueue
+                                onSelectQueue = viewModel::selectQueue,
+                                toeAddresses = toeAddresses,
+                                onSelectToeAddress = viewModel::selectToeAddress,
+                                onRemoveToeAddress = viewModel::removeToeAddress
                             )
                             AppTab.HISTORY -> HistoryScreen(
                                 uiState = uiState,

@@ -73,14 +73,16 @@ class ToeAddressActivity : ComponentActivity() {
     }
 
     private fun showPage(page: ToeOfficialPage?) {
-        val ready = page?.takeIf { it.canBeSaved }
+        val repository = (application as SvitloApplication).repository
+        val found = page?.takeIf { it.canBeSaved }
+        val ready = found?.takeIf { repository.toeAddresses.value.canSave(it.address) }
         currentPage = ready
         saveButton.isEnabled = ready != null
         saveButton.text = if (ready != null) {
             ready.queueId?.let { getString(R.string.toe_address_save, it) }
                 ?: getString(R.string.toe_address_save_no_queue)
         } else {
-            getString(R.string.toe_address_waiting)
+            getString(if (found != null) R.string.toe_address_full else R.string.toe_address_waiting)
         }
     }
 
@@ -89,7 +91,8 @@ class ToeAddressActivity : ComponentActivity() {
         saveButton.isEnabled = false
         lifecycleScope.launch {
             val repository = (application as SvitloApplication).repository
-            repository.useOfficialToeAddress(page)
+            val entry = ToeOfficialPageClient.readSiteEntry(webView, page.address)
+            repository.saveToeAddress(page, entry)
             SvitloAppWidgetProvider.updateAllWidgets(applicationContext)
             finish()
         }

@@ -11,6 +11,8 @@ import com.example.data.model.FetchResult
 import com.example.data.model.OblenergoRegion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -28,18 +30,31 @@ class ToeOfficialPageClient(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("toe_official_page", Context.MODE_PRIVATE)
 
-    val savedAddress: String? get() = prefs.getString(KEY_ADDRESS, null)
-    private val savedQueue: String? get() = prefs.getString(KEY_QUEUE, null)
+    private val _addressBook = MutableStateFlow(loadAddressBook())
+    val addressBook: StateFlow<ToeAddressBook> = _addressBook
 
-    fun isConfiguredFor(queueId: String): Boolean = savedAddress != null && savedQueue == queueId
-
-    fun saveAddress(address: String, queueId: String) {
-        prefs.edit().putString(KEY_ADDRESS, address).putString(KEY_QUEUE, queueId).apply()
+    fun updateAddressBook(change: (ToeAddressBook) -> ToeAddressBook) = synchronized(bookLock) {
+        val updated = change(loadAddressBook())
+        prefs.edit().putString(KEY_BOOK, updated.toJson()).remove(KEY_ADDRESS).remove(KEY_QUEUE).apply()
+        _addressBook.value = updated
     }
 
-    suspend fun fetch(region: OblenergoRegion, queueId: String): FetchResult = loadLock.withLock {
-        val address = savedAddress
-            ?: return@withLock FetchResult.Error("Адресу для сайту обленерго ще не вибрано.")
+    /** Reads from storage, so it also sees changes made by other instances of this class. */
+    fun loadAddressBook(): ToeAddressBook {
+        prefs.getString(KEY_BOOK, null)?.let { return ToeAddressBook.fromJson(it) }
+        // The first version of this feature kept a single address
+        val address = prefs.getString(KEY_ADDRESS, null) ?: return ToeAddressBook()
+        val queue = prefs.getString(KEY_QUEUE, null) ?: return ToeAddressBook()
+        return ToeAddressBook().save(ToeAddress(address, queue))
+    }
+
+    private fun rememberSiteEntry(address: String, entry: String) = updateAddressBook { book ->
+        book.copy(items = book.items.map { if (it.address == address) it.copy(siteEntry = entry) else it })
+    }
+
+    suspend fun fetch(region: OblenergoRegion, saved: ToeAddress): FetchResult = loadLock.withLock {
+        val address = saved.address
+        val queueId = saved.queueId
         withContext(Dispatchers.Main) {
             var webView: WebView? = null
             try {
@@ -63,19 +78,30 @@ class ToeOfficialPageClient(context: Context) {
 
                 withTimeoutOrNull(TIMEOUT_MS) {
                     var opened = false
+                    var restored = false
                     var noScheduleReads = 0
                     while (!loadFailed) {
                         delay(POLL_MS)
                         val page = readPage(view) ?: continue
                         if (!opened) {
-                            if (page.savedAddressCount == 0) continue
-                            val answer = view.evaluate(ToeOfficialPage.openSavedAddressScript(address))
-                            if (answer != "ok") {
+                            if (!page.isReady) continue
+                            // The form can appear a moment before the remembered searches
+                            delay(POLL_MS)
+                            val entry = saved.siteEntry
+                            if (view.evaluate(ToeOfficialPage.openSavedAddressScript(address)) == "ok") {
+                                opened = true
+                                if (entry == null) {
+                                    readSiteEntry(view, address)?.let { rememberSiteEntry(address, it) }
+                                }
+                            } else if (entry != null && !restored) {
+                                restored = true
+                                view.evaluate(ToeOfficialPage.restoreSiteEntryScript(entry))
+                                delay(POLL_MS)
+                            } else {
                                 return@withTimeoutOrNull FetchResult.Error(
-                                    "Сайт обленерго забув вашу адресу. Виберіть її ще раз."
+                                    "Сайт обленерго забув цю адресу. Видаліть її зі списку й додайте ще раз."
                                 )
                             }
-                            opened = true
                             continue
                         }
                         // The text may flash before the table is drawn, so believe it only when it stays.
@@ -110,11 +136,14 @@ class ToeOfficialPageClient(context: Context) {
     companion object {
         const val PAGE_HOST = "poweron.toe.com.ua"
         const val PAGE_URL = "https://$PAGE_HOST/"
+        private const val KEY_BOOK = "address_book"
+        // Used by the first version only
         private const val KEY_ADDRESS = "address"
         private const val KEY_QUEUE = "queue"
         private const val TIMEOUT_MS = 20_000L
         private const val POLL_MS = 500L
         private val loadLock = Mutex()
+        private val bookLock = Any()
 
         /** The site keeps the chosen address in its own local storage, hence DOM storage. */
         @SuppressLint("SetJavaScriptEnabled")
@@ -127,6 +156,9 @@ class ToeOfficialPageClient(context: Context) {
 
         suspend fun readPage(view: WebView): ToeOfficialPage? =
             view.evaluate(ToeOfficialPage.READ_SCRIPT)?.let(ToeOfficialPage::parse)
+
+        suspend fun readSiteEntry(view: WebView, address: String): String? =
+            view.evaluate(ToeOfficialPage.readSiteEntryScript(address))?.takeIf { it.isNotEmpty() }
 
         private suspend fun WebView.evaluate(script: String): String? =
             suspendCancellableCoroutine { cont ->

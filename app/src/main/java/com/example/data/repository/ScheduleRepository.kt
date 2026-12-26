@@ -18,12 +18,15 @@ import com.example.data.model.UserSettings
 import com.example.data.model.WidgetThemeMode
 import com.example.data.remote.OblenergoAccessStatus
 import com.example.data.remote.OblenergoFetcher
+import com.example.data.remote.ToeAddress
+import com.example.data.remote.ToeAddressBook
 import com.example.data.remote.ToeOfficialPage
 import com.example.data.remote.ToeOfficialPageClient
 import com.example.domain.ScheduleCalculator
 import com.example.notifications.OutageAlertScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
@@ -92,10 +95,15 @@ class ScheduleRepository(
     }
 
     private suspend fun loadSchedule(region: OblenergoRegion, queueId: String): FetchResult {
-        if (region.id != TERNOPIL_REGION_ID || !toePage.isConfiguredFor(queueId)) {
+        val address = toePage.loadAddressBook().active
+        if (region.id != TERNOPIL_REGION_ID || address == null || address.queueId != queueId) {
             return fetcher.fetchSchedule(region, queueId)
         }
-        val official = toePage.fetch(region, queueId)
+        val official = toePage.fetch(region, address)
+        if (toePage.loadAddressBook().activeAddress != address.address) {
+            // Another address may share the queue number but not the schedule
+            return FetchResult.Error("Адресу змінено під час завантаження.")
+        }
         if (official is FetchResult.Success) return official
 
         // Today's official schedule is better than a fresh copy that ignores zones like "6.1#Пд"
@@ -117,19 +125,44 @@ class ScheduleRepository(
         if (isCurrent) alertScheduler.rescheduleOutageAlerts(schedule, settings)
     }
 
-    /** Address on the official Ternopiloblenergo site that is used for [queueId], if the user picked one. */
-    fun officialToeAddress(queueId: String): String? =
-        toePage.savedAddress.takeIf { toePage.isConfiguredFor(queueId) }
+    /** Addresses picked on the official Ternopiloblenergo site. */
+    val toeAddresses: StateFlow<ToeAddressBook> get() = toePage.addressBook
 
-    /** Remembers the address picked on the official site and switches the app to its queue. */
-    suspend fun useOfficialToeAddress(page: ToeOfficialPage) {
-        val queueId = page.queueId ?: settingsStore.getSettings().queueId
-        toePage.saveAddress(page.address, queueId)
-        settingsStore.updateQueue(queueId)
+    /** Saves the address shown on the official site and switches the app to its queue. */
+    suspend fun saveToeAddress(page: ToeOfficialPage, siteEntry: String?) {
+        val queueKey = page.queueKey ?: settingsStore.getSettings().queueId
+        val item = ToeAddress(page.address, queueKey, siteEntry)
+        changeToeAddresses { it.save(item) }
+        if (toeAddresses.value.activeAddress != item.address) return
+        val queueId = item.queueId
         val settings = settingsStore.getSettings()
         val region = OblenergoCatalog.findById(TERNOPIL_REGION_ID)
         val schedule = page.toSchedule(region, queueId) ?: return
         storeSchedule(schedule, region, settings, isCurrent = settings.regionId == region.id)
+    }
+
+    suspend fun selectToeAddress(address: String) = changeToeAddresses { it.select(address) }
+
+    suspend fun removeToeAddress(address: String) = changeToeAddresses { it.remove(address) }
+
+    private suspend fun changeToeAddresses(change: (ToeAddressBook) -> ToeAddressBook) {
+        val before = toePage.loadAddressBook()
+        toePage.updateAddressBook(change)
+        val book = toeAddresses.value
+        val active = book.active
+
+        // The cache is keyed by queue number, but addresses in different zones can share a number and not a schedule
+        val removedQueues = (before.items - book.items.toSet()).map { it.queueId }.filter { it != active?.queueId }
+        val sharedQueue = active?.queueId?.takeIf { queueId ->
+            before.activeAddress != active.address && (before.items + book.items).any {
+                it.queueId == queueId && it.address != active.address
+            }
+        }
+        (removedQueues + listOfNotNull(sharedQueue)).forEach {
+            scheduleDao.deleteSchedule(cacheKey(TERNOPIL_REGION_ID, it))
+        }
+        if (active != null) settingsStore.updateQueue(active.queueId)
+        rescheduleFromCache()
     }
 
     suspend fun checkAllRegionsAccess(queueId: String = "1.1"): List<OblenergoAccessStatus> {

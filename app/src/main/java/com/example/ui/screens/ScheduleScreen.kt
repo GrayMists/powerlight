@@ -64,6 +64,7 @@ import com.example.data.model.STANDARD_QUEUES
 import com.example.data.model.ScheduleStatus
 import com.example.data.model.SlotType
 import com.example.data.model.TimeSlot
+import com.example.data.remote.ToeAddressBook
 import com.example.data.repository.ScheduleRepository
 import com.example.domain.ScheduleCalculator
 import com.example.ui.MainUiState
@@ -83,6 +84,9 @@ fun ScheduleScreen(
     onRefresh: () -> Unit,
     onOpenRegionPicker: () -> Unit,
     onSelectQueue: (String) -> Unit,
+    toeAddresses: ToeAddressBook,
+    onSelectToeAddress: (String) -> Unit,
+    onRemoveToeAddress: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -337,7 +341,14 @@ fun ScheduleScreen(
         }
 
         if (uiState.region.id == ScheduleRepository.TERNOPIL_REGION_ID) {
-            item { ToeAddressCard(queueId = uiState.settings.queueId) }
+            item {
+                ToeAddressCard(
+                    book = toeAddresses,
+                    queueId = uiState.settings.queueId,
+                    onSelect = onSelectToeAddress,
+                    onRemove = onRemoveToeAddress
+                )
+            }
         }
 
         // Hero Live Telemetry Card

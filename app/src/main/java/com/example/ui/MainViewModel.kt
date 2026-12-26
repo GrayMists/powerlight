@@ -13,6 +13,7 @@ import com.example.data.model.RegionSchedule
 import com.example.data.model.UserSettings
 import com.example.data.model.WidgetThemeMode
 import com.example.data.remote.OblenergoAccessStatus
+import com.example.data.remote.ToeAddressBook
 import com.example.domain.ScheduleCalculator
 import com.example.notifications.OutageNotificationHelper
 import com.example.widget.SvitloAppWidgetProvider
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -166,6 +168,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.updateRegion(regionId, customCityName)
             SvitloAppWidgetProvider.updateAllWidgets(appContext)
+            refreshSchedule()
+        }
+    }
+
+    val toeAddresses: StateFlow<ToeAddressBook> = repository.toeAddresses
+
+    fun selectToeAddress(address: String) = changeToeAddress { repository.selectToeAddress(address) }
+
+    fun removeToeAddress(address: String) = changeToeAddress { repository.removeToeAddress(address) }
+
+    private fun changeToeAddress(change: suspend () -> Unit) {
+        viewModelScope.launch {
+            change()
+            SvitloAppWidgetProvider.updateAllWidgets(appContext)
+            // A load for the previous address may still be running
+            isRefreshingFlow.first { !it }
             refreshSchedule()
         }
     }
