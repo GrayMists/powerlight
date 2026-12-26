@@ -138,4 +138,14 @@
     <string name="notif_outage_body">%1$s (черга %2$s): очікується вимкнення з %3$s до %4$s. Встигніть зарядити пристрої.</string>
     <string name="notif_test_title">СвітлоГрафік: сповіщення працюють</string>
     <string name="notif_test_body">%1$s (черга %2$s): ви отримаєте попередження за %3$d хв до відключення.</string>
+    <!-- Official Ternopiloblenergo page -->
+    <string name="toe_address_title">Адреса на сайті обленерго</string>
+    <string name="toe_address_hint">Виберіть вулицю, а краще й будинок, і натисніть «Знайти». Коли з\'явиться графік, збережіть його кнопкою внизу.</string>
+    <string name="toe_address_waiting">Спершу знайдіть свій графік</string>
+    <string name="toe_address_save">Зберегти: черга %1$s</string>
+    <string name="toe_address_save_no_queue">Зберегти цю адресу</string>
+    <string name="toe_banner_unofficial">Це неофіційна копія графіка. Для частини адрес Тернопільщини вона помилкова. Виберіть свою адресу, щоб отримувати графік із сайту обленерго.</string>
+    <string name="toe_banner_official">Графік із сайту обленерго для адреси: %1$s</string>
+    <string name="toe_action_pick">Вибрати адресу</string>
+    <string name="toe_action_change">Змінити адресу</string>
 </resources>

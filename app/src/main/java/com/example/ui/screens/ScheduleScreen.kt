@@ -64,10 +64,12 @@ import com.example.data.model.STANDARD_QUEUES
 import com.example.data.model.ScheduleStatus
 import com.example.data.model.SlotType
 import com.example.data.model.TimeSlot
+import com.example.data.repository.ScheduleRepository
 import com.example.domain.ScheduleCalculator
 import com.example.ui.MainUiState
 import com.example.ui.components.HeroStatusCard
 import com.example.ui.components.InteractiveTimelineCard
+import com.example.ui.components.ToeAddressCard
 import com.example.ui.components.TomorrowDaySummaryCard
 import com.example.ui.components.TomorrowOverviewCard
 import com.example.ui.components.TomorrowWaitingCard
@@ -332,6 +334,10 @@ fun ScheduleScreen(
                     }
                 }
             }
+        }
+
+        if (uiState.region.id == ScheduleRepository.TERNOPIL_REGION_ID) {
+            item { ToeAddressCard(queueId = uiState.settings.queueId) }
         }
 
         // Hero Live Telemetry Card

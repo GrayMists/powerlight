@@ -602,7 +602,7 @@ class OblenergoFetcher(
                 root = root,
                 region = region,
                 queueId = queueId,
-                sourceLabel = "${region.providerNameUk} (синхр.)",
+                sourceLabel = "${region.providerNameUk} (неофіційна копія)",
                 sourceUrl = region.officialUrl
             )
             if (parsed != null) {

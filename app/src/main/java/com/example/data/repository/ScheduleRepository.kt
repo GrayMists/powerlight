@@ -8,6 +8,7 @@ import com.example.data.local.SettingsDataStore
 import com.example.data.model.DaySchedule
 import com.example.data.model.FetchResult
 import com.example.data.model.OblenergoCatalog
+import com.example.data.model.OblenergoRegion
 import com.example.data.model.OutageHistoryRecord
 import com.example.data.model.RegionSchedule
 import com.example.data.model.ScheduleStatus
@@ -17,6 +18,8 @@ import com.example.data.model.UserSettings
 import com.example.data.model.WidgetThemeMode
 import com.example.data.remote.OblenergoAccessStatus
 import com.example.data.remote.OblenergoFetcher
+import com.example.data.remote.ToeOfficialPage
+import com.example.data.remote.ToeOfficialPageClient
 import com.example.domain.ScheduleCalculator
 import com.example.notifications.OutageAlertScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,7 +34,8 @@ class ScheduleRepository(
     private val database: AppDatabase = AppDatabase.getInstance(context),
     val settingsStore: SettingsDataStore = SettingsDataStore(context),
     private val fetcher: OblenergoFetcher = OblenergoFetcher(),
-    val alertScheduler: OutageAlertScheduler = OutageAlertScheduler(context)
+    val alertScheduler: OutageAlertScheduler = OutageAlertScheduler(context),
+    private val toePage: ToeOfficialPageClient = ToeOfficialPageClient(context)
 ) {
     private val scheduleDao = database.scheduleDao()
     private val historyDao = database.outageHistoryDao()
@@ -74,18 +78,58 @@ class ScheduleRepository(
     ): FetchResult {
         val settings = settingsOverride ?: settingsStore.getSettings()
         val region = OblenergoCatalog.findById(regionId)
-        val result = fetcher.fetchSchedule(region, queueId)
+        val isCurrent = settings.regionId == regionId && settings.queueId == queueId
+        if (isCurrent) {
+            // Plan the next sync before loading, so that one failed load does not end background updates
+            alertScheduler.scheduleNextBackgroundSync(settings.autoRefreshMinutes)
+            alertScheduler.scheduleNextWidgetTick()
+        }
+        val result = loadSchedule(region, queueId)
         if (result is FetchResult.Success) {
-            val schedule = result.schedule
-            scheduleDao.upsertSchedule(schedule.toEntity())
-            archiveCompletedOutages(schedule, region.nameUk)
-            if (settings.regionId == regionId && settings.queueId == queueId) {
-                alertScheduler.rescheduleOutageAlerts(schedule, settings)
-                alertScheduler.scheduleNextBackgroundSync(settings.autoRefreshMinutes)
-                alertScheduler.scheduleNextWidgetTick()
-            }
+            storeSchedule(result.schedule, region, settings, isCurrent)
         }
         return result
+    }
+
+    private suspend fun loadSchedule(region: OblenergoRegion, queueId: String): FetchResult {
+        if (region.id != TERNOPIL_REGION_ID || !toePage.isConfiguredFor(queueId)) {
+            return fetcher.fetchSchedule(region, queueId)
+        }
+        val official = toePage.fetch(region, queueId)
+        if (official is FetchResult.Success) return official
+
+        // Today's official schedule is better than a fresh copy that ignores zones like "6.1#Пд"
+        val cached = getCachedSchedule(region.id, queueId)
+        val hasOfficialToday = cached != null &&
+            cached.sourceLabel == ToeOfficialPage.SOURCE_LABEL &&
+            cached.today.dateIso == ScheduleCalculator.todayDateIso()
+        return if (hasOfficialToday) official else fetcher.fetchSchedule(region, queueId)
+    }
+
+    private suspend fun storeSchedule(
+        schedule: RegionSchedule,
+        region: OblenergoRegion,
+        settings: UserSettings,
+        isCurrent: Boolean
+    ) {
+        scheduleDao.upsertSchedule(schedule.toEntity())
+        archiveCompletedOutages(schedule, region.nameUk)
+        if (isCurrent) alertScheduler.rescheduleOutageAlerts(schedule, settings)
+    }
+
+    /** Address on the official Ternopiloblenergo site that is used for [queueId], if the user picked one. */
+    fun officialToeAddress(queueId: String): String? =
+        toePage.savedAddress.takeIf { toePage.isConfiguredFor(queueId) }
+
+    /** Remembers the address picked on the official site and switches the app to its queue. */
+    suspend fun useOfficialToeAddress(page: ToeOfficialPage) {
+        val queueId = page.queueId ?: settingsStore.getSettings().queueId
+        toePage.saveAddress(page.address, queueId)
+        settingsStore.updateQueue(queueId)
+        val settings = settingsStore.getSettings()
+        val region = OblenergoCatalog.findById(TERNOPIL_REGION_ID)
+        val schedule = page.toSchedule(region, queueId) ?: return
+        storeSchedule(schedule, region, settings, isCurrent = settings.regionId == region.id)
     }
 
     suspend fun checkAllRegionsAccess(queueId: String = "1.1"): List<OblenergoAccessStatus> {
@@ -279,5 +323,9 @@ class ScheduleRepository(
             }
             if (list.isEmpty()) listOf(TimeSlot(0, 1440, SlotType.POWER_ON)) else list
         }.getOrElse { listOf(TimeSlot(0, 1440, SlotType.POWER_ON)) }
+    }
+
+    companion object {
+        const val TERNOPIL_REGION_ID = "ternopil"
     }
 }
