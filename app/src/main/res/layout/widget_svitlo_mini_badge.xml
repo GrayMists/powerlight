@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/badge_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_dark"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingHorizontal="9dp"
+    android:paddingVertical="6dp">
+
+    <!-- Row 1: Status badge + next transition time -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/badge_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_pill_on"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="1.5dp"
+            android:text="⚡ Є"
+            android:textColor="#FF34D399"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/badge_next_time"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:text="→ 18:00"
+            android:textColor="#FFF8FAFC"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Row 2: Tappable Region/Queue + countdown -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/badge_region_btn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Тернопіль 5.1"
+            android:textColor="#FF94A3B8"
+            android:textSize="9.5sp" />
+
+        <TextView
+            android:id="@+id/badge_countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:maxLines="1"
+            android:text="2г 15хв"
+            android:textColor="#FFCBD5E1"
+            android:textSize="9.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Row 3: Razor-thin 24h color bar -->
+    <ImageView
+        android:id="@+id/badge_timeline"
+        android:layout_width="match_parent"
+        android:layout_height="9dp"
+        android:layout_marginTop="4dp"
+        android:contentDescription="@string/label_timeline_title"
+        android:scaleType="fitXY" />
+
+</LinearLayout>

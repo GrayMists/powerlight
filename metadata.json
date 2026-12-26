@@ -1,0 +1,6 @@
+{
+  "name": "СвітлоГрафік",
+  "description": "Віджет та моніторинг актуальних графіків відключення світла з сайтів обленерго України зі сповіщеннями за 30 хвилин до відключення.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

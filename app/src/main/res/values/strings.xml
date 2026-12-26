@@ -1,0 +1,141 @@
+<resources>
+    <string name="app_name">СвітлоГрафік</string>
+    <string name="app_subtitle">Графік відключень світла</string>
+
+    <!-- Navigation -->
+    <string name="nav_schedule">Графік</string>
+    <string name="nav_history">Історія</string>
+    <string name="nav_widget">Віджет</string>
+    <string name="nav_settings">Налаштування</string>
+
+    <!-- Statuses -->
+    <string name="status_power_on">Світло є</string>
+    <string name="status_outage">Відключення</string>
+    <string name="status_possible">Можливе відключення</string>
+    <string name="status_emergency">Аварійні відключення</string>
+    <string name="status_no_outages">Відключень не заплановано</string>
+    <string name="status_waiting">Очікуємо оновлення графіка</string>
+
+    <!-- Schedule screen -->
+    <string name="tab_today">Сьогодні</string>
+    <string name="tab_tomorrow">Завтра</string>
+    <string name="label_queue">Черга %1$s</string>
+    <string name="label_until_outage">До відключення</string>
+    <string name="label_until_power">До увімкнення</string>
+    <string name="label_until_possible">До можливого відключення</string>
+    <string name="label_next_outage_none">Сьогодні більше відключень немає</string>
+    <string name="label_alert_armed">Сповіщення о %1$s (за %2$d хв)</string>
+    <string name="label_timeline_title">24-годинна шкала</string>
+    <string name="label_intervals_title">Інтервали на день</string>
+    <string name="label_source_prefix">Джерело:</string>
+    <string name="label_updated_at">Оновлено %1$s</string>
+    <string name="label_cached_badge">Кешовані дані</string>
+    <string name="action_refresh">Оновити</string>
+    <string name="action_open_site">Сайт обленерго</string>
+    <string name="action_retry">Спробувати ще раз</string>
+    <string name="legend_power_on">Є світло</string>
+    <string name="legend_outage">Відключення</string>
+    <string name="legend_possible">Можливе</string>
+    <string name="tomorrow_unavailable">Графік на завтра ще не опубліковано обленерго</string>
+    <string name="tomorrow_unavailable_hint">Обленерго зазвичай публікує графік на наступну добу ввечері (після 18:00–20:00). Натисніть «Оновити» або перевірте офіційний сайт.</string>
+    <string name="tomorrow_section_title">Графік на завтра</string>
+    <string name="tomorrow_badge_published">Опубліковано</string>
+    <string name="tomorrow_badge_no_outages">Без відключень</string>
+    <string name="tomorrow_badge_waiting">Очікується</string>
+    <string name="tomorrow_open_details">Детальніше</string>
+    <string name="view_mode_timeline">Шкала</string>
+    <string name="view_mode_clock">Годинник</string>
+
+    <!-- History screen -->
+    <string name="history_title">Історія відключень</string>
+    <string name="history_subtitle">Збережені попередні відключення для обраного регіону</string>
+    <string name="history_empty_title">Історія поки порожня</string>
+    <string name="history_empty_desc">Завершені відключення автоматично зберігаються під час оновлення графіка обленерго, або ви можете зафіксувати відключення вручну.</string>
+    <string name="history_col_date">Дата</string>
+    <string name="history_col_start">Початок</string>
+    <string name="history_col_duration">Тривалість</string>
+    <string name="history_stat_count">Відключень</string>
+    <string name="history_stat_total">Всього без світла</string>
+    <string name="history_stat_avg">Середня тривалість</string>
+    <string name="history_add_manual">Зафіксувати відключення</string>
+    <string name="history_clear_region">Очистити історію</string>
+    <string name="history_source_auto">З графіка обленерго</string>
+    <string name="history_source_manual">Додано вручну</string>
+    <string name="history_dialog_title">Додати запис в історію</string>
+    <string name="history_dialog_date">Дата (ДД.ММ.РРРР)</string>
+    <string name="history_dialog_start">Час початку (ГГ:ХХ)</string>
+    <string name="history_dialog_duration">Тривалість (у хвилинах)</string>
+    <string name="history_dialog_save">Зберегти</string>
+    <string name="history_dialog_cancel">Скасувати</string>
+
+    <!-- Widget screen, config & widget layout -->
+    <string name="widget_bar_name">СвітлоГрафік — Шкала (4×2)</string>
+    <string name="widget_clock_name">СвітлоГрафік — Годинник (3×3)</string>
+    <string name="widget_square_name">СвітлоГрафік — Плитка (2×2)</string>
+    <string name="widget_strip_name">СвітлоГрафік — Смужка (3×1)</string>
+    <string name="widget_badge_name">СвітлоГрафік — Міні (2×1)</string>
+    <string name="widget_config_title">Налаштування віджета</string>
+    <string name="widget_config_subtitle">Введіть назву міста або оберіть регіон зі списку для відображення актуального графіка</string>
+    <string name="widget_config_apply">Застосувати до віджета</string>
+    <string name="widget_description">Шкала 24 год із точним часом відключень (напр. 11:30), підсумком годин зі світлом та історією</string>
+    <string name="widget_clock_description">Квадратний віджет у форматі класичного годинника (12 вгорі, два кільця 00–12 та 12–24) із точними межами відключень</string>
+    <string name="widget_square_description">Компактна плитка 2×2: поточний стан, точний час зміни, міні-шкала на добу та підсумок годин</string>
+    <string name="widget_strip_description">Вузька смужка 3×1 (1 рядок): статус світла, найближча зміна, міні-шкала та години зі світлом</string>
+    <string name="widget_badge_description">Ультракомпактний міні-віджет 2×1: стан, черга, час наступної зміни та тонка шкала доби</string>
+    <string name="widget_title_screen">Віджети головного екрана</string>
+    <string name="widget_subtitle_screen">Оберіть зручний розмір під ваш робочий стіл: від міні-бейджа 2×1 та смужки 3×1 до шкали 4×2 чи годинника</string>
+    <string name="widget_btn_pin">Додати шкалу (4×2) на екран</string>
+    <string name="widget_btn_pin_clock">Додати годинник (3×3) на екран</string>
+    <string name="widget_btn_pin_square">Додати плитку (2×2) на екран</string>
+    <string name="widget_btn_pin_strip">Додати смужку (3×1) на екран</string>
+    <string name="widget_btn_pin_badge">Додати міні-віджет (2×1) на екран</string>
+    <string name="widget_btn_change_region">Змінити місто / регіон у віджеті</string>
+    <string name="widget_pin_requested">Запит на додавання віджета надіслано</string>
+    <string name="widget_pin_unsupported">Натисніть і утримуйте порожнє місце на головному екрані -> Віджети -> СвітлоГрафік</string>
+    <string name="widget_preview_bar">Шкала 4×2</string>
+    <string name="widget_preview_clock">Годинник 3×3</string>
+    <string name="widget_preview_square">Плитка 2×2</string>
+    <string name="widget_preview_strip">Смужка 3×1</string>
+    <string name="widget_preview_badge">Міні 2×1</string>
+    <string name="widget_preview_compact">Компактний (4×2)</string>
+    <string name="widget_preview_expanded">Розширений (4×3)</string>
+    <string name="widget_theme_label">Тема віджета</string>
+    <string name="widget_theme_system">Системна</string>
+    <string name="widget_theme_dark">Темна</string>
+    <string name="widget_theme_light">Світла</string>
+    <string name="widget_refresh_cd">Оновити графік на віджеті</string>
+    <string name="widget_loading">Завантаження графіка…</string>
+    <string name="widget_no_data">Натисніть для вибору регіону</string>
+
+    <!-- Settings & Notifications -->
+    <string name="settings_region_section">Місто, регіон та обленерго</string>
+    <string name="settings_region_select">Ввести місто або обрати регіон</string>
+    <string name="settings_region_search_hint">Введіть місто, область або обленерго…</string>
+    <string name="settings_queue_section">Ваша черга / підчерга</string>
+    <string name="settings_notifications_section">Персоналізація сповіщень</string>
+    <string name="settings_notifications_enable">Сповіщати перед відключенням</string>
+    <string name="settings_notifications_desc">Попередження за обраний час, щоб встигнути зарядити пристрої та зберегти роботу</string>
+    <string name="settings_lead_time_label">Попереджати за (хвилин)</string>
+    <string name="settings_lead_time_custom_hint">Власний час (1–180 хв)</string>
+    <string name="settings_lead_time_apply">Застосувати</string>
+    <string name="settings_notify_possible">Також для можливих (сірих) зон</string>
+    <string name="settings_permission_needed">Потрібен дозвіл на сповіщення Android</string>
+    <string name="settings_permission_grant">Дозволити</string>
+    <string name="settings_test_notification">Надіслати тестове сповіщення</string>
+    <string name="settings_test_sent">Тестове сповіщення надіслано</string>
+    <string name="settings_sync_section">Автооновлення даних</string>
+    <string name="settings_sync_interval">Частота перевірки сайту обленерго</string>
+    <string name="settings_access_section">Доступність обленерго (24 регіони)</string>
+    <string name="settings_access_desc">Перевірте живий доступ до серверів та графіків усіх обленерго України (включно з АТ «Тернопільобленерго»). Натисніть на область, щоб одразу її обрати.</string>
+    <string name="settings_access_check_btn">Перевірити доступ до всіх обленерго</string>
+    <string name="settings_access_checking">Перевіряємо 24 обленерго…</string>
+    <string name="settings_access_summary">Доступно: %1$d з %2$d</string>
+
+    <!-- Notification channel & content -->
+    <string name="notif_channel_name">Попередження про відключення світла</string>
+    <string name="notif_channel_desc">Персоналізовані сповіщення до початку планового відключення електроенергії</string>
+    <string name="notif_outage_title">Відключення світла через %1$d хв</string>
+    <string name="notif_outage_body">%1$s (черга %2$s): очікується вимкнення з %3$s до %4$s. Встигніть зарядити пристрої.</string>
+    <string name="notif_test_title">СвітлоГрафік: сповіщення працюють</string>
+    <string name="notif_test_body">%1$s (черга %2$s): ви отримаєте попередження за %3$d хв до відключення.</string>
+</resources>
